@@ -1,4 +1,3 @@
-/*
 import java.util.Scanner;
 
 public class GameMenu {
@@ -22,7 +21,7 @@ public class GameMenu {
             System.out.println("5. View inventory");
             System.out.println("6. View mission progress");
             System.out.println("7. Quit this game");
-            System.out.print("Choice> ");
+            System.out.print("Choose an action> ");
             if (!scnr.hasNextLine()) {
                 return;
             }
@@ -75,4 +74,3 @@ public class GameMenu {
         game.showResult();
     }
 }
-*/

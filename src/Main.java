@@ -1,4 +1,3 @@
-/*
 import java.io.File;
 import java.util.Scanner;
 
@@ -21,7 +20,7 @@ public class Main {
                 String choice = scnr.nextLine().trim();
 
                 if (choice.equals("1")) {
-                    System.out.print("Enter castle filename> ");
+                    System.out.print("Enter castle file> ");
                     if (!scnr.hasNextLine()) {
                         return;
                     }
@@ -34,13 +33,21 @@ public class Main {
                         System.out.println("Could not load castle: " + e.getMessage());
                         continue;
                     }
-                    System.out.println("Castle loaded successfully.");
+                    System.out.println("Castle loaded successfully: " + castle.getRoomCount()
+                            + " rooms, " + castle.getItemCount() + " items, "
+                            + castle.getMissionCount() + " missions.");
 
-                    System.out.print("Enter player name> ");
-                    if (!scnr.hasNextLine()) {
-                        return;
+                    String playerName = "";
+                    while (playerName.isEmpty()) {
+                        System.out.print("Enter player name> ");
+                        if (!scnr.hasNextLine()) {
+                            return;
+                        }
+                        playerName = scnr.nextLine().trim();
+                        if (playerName.isEmpty()) {
+                            System.out.println("Player name cannot be empty.");
+                        }
                     }
-                    String playerName = scnr.nextLine().trim();
 
                     CastleGame game = new CastleGame(castle, playerName);
                     GameMenu menu = new GameMenu(game, scnr);
@@ -62,4 +69,3 @@ public class Main {
         }
     }
 }
-*/
