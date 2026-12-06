@@ -14,17 +14,17 @@ public class StackAsList<T> implements Stack<T> {
     }
 
     private Node<T> top;
-//    private int count;
+    private int count;
 
     public StackAsList() {
         this.top = null;
-//        this.count = 0;
+        this.count = 0;
     }
 
     @Override
     public void push(T element) {
         top = new Node<>(element, top);
-//        count++;
+        count++;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class StackAsList<T> implements Stack<T> {
         }
         T element = top.data;
         top = top.next;
-//        count--;
+        count--;
         return element;
     }
 
@@ -54,6 +54,6 @@ public class StackAsList<T> implements Stack<T> {
 
     @Override
     public int size() {
-        return 0; //count;
+        return count;
     }
 }

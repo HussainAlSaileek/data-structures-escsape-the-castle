@@ -1,4 +1,3 @@
-/*
 import Lab04.Stack;
 import Lab04.StackAsList;
 public class CastleGame {
@@ -42,17 +41,20 @@ public class CastleGame {
 
     public void move(String roomName) throws InvalidActionException {
         requireRunning();
+        roomName = requireText(roomName, "a room name");
 
-        if (currentRoom.getName().equals(roomName)) {
-            throw new InvalidActionException("You're already in " + roomName);
+        if (currentRoom.getName().equalsIgnoreCase(roomName)) {
+            throw new InvalidActionException("You are already in " + currentRoom.getName() + ".");
         }
 
         Door door = currentRoom.findDoorTo(roomName);
         if (door == null) {
-            throw new InvalidActionException("No direct connection to " + roomName);
+            throw new InvalidActionException(roomName + " is not connected to "
+                    + currentRoom.getName() + ".");
         }
         if (door.isLocked()) {
-            throw new InvalidActionException("Door to " + roomName + " is locked");
+            throw new InvalidActionException("The door to " + door.getOtherRoom(currentRoom).getName()
+                    + " is locked. It needs item " + door.getRequiredItemId() + ".");
         }
 
         Room destination = door.getOtherRoom(currentRoom);
@@ -62,8 +64,9 @@ public class CastleGame {
                 && destination.getName().equals(activeMission.getTarget());
         if (destination == castle.getExitRoom()
                 && (activeMissionIndex != castle.getMissionCount() - 1 || !completesReachMission)) {
-            throw new InvalidActionException("Complete the earlier missions before entering "
-                    + destination.getName());
+            throw new InvalidActionException("You cannot enter " + destination.getName()
+                    + " yet. Complete the earlier missions first. Current mission: "
+                    + describeMission(activeMission) + ".");
         }
         GameAction gameAction = new GameAction(ActionType.MOVE, currentRoom, null, null, activeMissionIndex);
         history.push(gameAction);
@@ -76,17 +79,19 @@ public class CastleGame {
 
     public void collect(String itemId) throws InvalidActionException {
         requireRunning();
+        itemId = requireText(itemId, "an item ID");
 
         Item item = castle.findItem(itemId);
         if (item == null || item.getRoom() != currentRoom) {
-            throw new InvalidActionException("Item " + itemId + " is not in "
-                    + currentRoom.getName());
+            throw new InvalidActionException("There is no item " + itemId + " in "
+                    + currentRoom.getName() + ".");
         }
 
-        int collectionMissionIndex = castle.getCollectionMissionIndex(itemId);
+        int collectionMissionIndex = castle.getCollectionMissionIndex(item.getId());
         if (collectionMissionIndex != -1 && collectionMissionIndex != activeMissionIndex) {
-            throw new InvalidActionException("Item " + itemId
-                    + " can only be collected during its active mission");
+            throw new InvalidActionException("You cannot collect " + item.getName() + " ("
+                    + item.getId() + ") yet. Current mission: "
+                    + describeMission(getActiveMission()) + ".");
         }
         GameAction gameAction = new GameAction(ActionType.COLLECT, currentRoom, item, null, activeMissionIndex);
         history.push(gameAction);
@@ -99,23 +104,28 @@ public class CastleGame {
 
     public void useItem(String itemId, String roomName) throws InvalidActionException {
         requireRunning();
+        itemId = requireText(itemId, "an item ID");
+        roomName = requireText(roomName, "a room name");
 
         Item item = castle.findItem(itemId);
         if (item == null || !item.isCarried()) {
-            throw new InvalidActionException("You do not have item " + itemId);
+            throw new InvalidActionException("You do not have item " + itemId + ".");
         }
 
         Door door = currentRoom.findDoorTo(roomName);
         if (door == null) {
-            throw new InvalidActionException("No direct connection to " + roomName);
+            throw new InvalidActionException(roomName + " is not connected to "
+                    + currentRoom.getName() + ".");
         }
 
+        String otherRoom = door.getOtherRoom(currentRoom).getName();
         if (!door.isLocked()) {
-            throw new InvalidActionException("Door to " + roomName + " is already unlocked");
+            throw new InvalidActionException("The door to " + otherRoom + " is already unlocked.");
         }
 
-        if (!itemId.equals(door.getRequiredItemId())) {
-            throw new InvalidActionException("Item " + itemId + " is not used for this door");
+        if (!item.getId().equals(door.getRequiredItemId())) {
+            throw new InvalidActionException(item.getName() + " (" + item.getId()
+                    + ") does not open the door to " + otherRoom + ".");
         }
 
         GameAction gameAction = new GameAction(ActionType.UNLOCK, currentRoom, item, door, activeMissionIndex);
@@ -129,7 +139,7 @@ public class CastleGame {
     public void undo() throws InvalidActionException {
         requireRunning();
         if (history.isEmpty()) {
-            throw new InvalidActionException("Nothing to undo");
+            throw new InvalidActionException("Nothing to undo.");
         }
         GameAction gameAction = history.pop();
         if (gameAction.type == ActionType.COLLECT) {
@@ -217,14 +227,14 @@ public class CastleGame {
         for (int i = 0; i < items.length; i++) {
             Item item = items[i];
             if (item.isCarried()) {
-                if (!inventory.isEmpty()) {
+                if (inventory.length() > 0) {
                     inventory.append(", ");
                 }
                 inventory.append(item.getId()).append(" - ").append(item.getName());
             }
         }
 
-        if (inventory.isEmpty()) {
+        if (inventory.length() == 0) {
             System.out.println("Inventory: empty");
         } else {
             System.out.println("Inventory: " + inventory);
@@ -291,7 +301,9 @@ public class CastleGame {
             System.out.println("Moves remaining: " + movesRemaining);
             System.out.println("Score: " + getScore());
         } else if (isLost()) {
-            System.out.println("You ran out of moves in " + currentRoom.getName() + ".");
+            System.out.println("You ran out of moves in " + currentRoom.getName() + ". Game over.");
+            System.out.println("Missions completed: " + activeMissionIndex
+                    + "/" + castle.getMissionCount());
         } else if (quit) {
             System.out.println("You quit the game.");
         }
@@ -308,11 +320,17 @@ public class CastleGame {
         return "Reach " + mission.getTarget();
     }
 
+    private static String requireText(String value, String what) throws InvalidActionException {
+        if (value == null || value.trim().isEmpty()) {
+            throw new InvalidActionException("Please enter " + what + ".");
+        }
+        return value.trim();
+    }
+
     private void requireRunning() throws InvalidActionException {
         if (!isRunning()) {
-            throw new InvalidActionException("The game has already ended");
+            throw new InvalidActionException("The game has already ended.");
         }
     }
 
 }
-*/
